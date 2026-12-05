@@ -32,4 +32,28 @@ const createJob = async (req, res) => {
     }
 };
 
-export { createJob }
+const getAllJobs = async (req, res) => {
+    try {
+        const jobs = await Job.find({ status: 'open' })
+            .populate('createdBy', 'name email')
+            .sort({ createdAt: -1 });
+        if (jobs.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'no jobs found',
+            })
+        };
+
+        res.status(200).json({
+            jobs: jobs
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { createJob, getAllJobs };
