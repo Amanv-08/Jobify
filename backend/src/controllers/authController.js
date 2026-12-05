@@ -133,4 +133,31 @@ async function logout(req, res) {
     }
 };
 
-export { registerUser, login, logout };
+async function getCurrentUser(req, res) {
+    try {
+        const user = await userModel.findById(req.user.id).select('-password');
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'user not found',
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            user:{
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+            }
+        });
+    } catch(err){
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { registerUser, login, logout, getCurrentUser };

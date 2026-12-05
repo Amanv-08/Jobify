@@ -1,7 +1,8 @@
 import express from 'express';  /* hum yaha pe require nahi balki import export use karenge and yeh by package.json mein type:module karne k baad hota hai */
 import cors from 'cors';
 import authRoutes from './routes/authRoutes.js';
-import cookieParser from 'cookie-parser'
+import cookieParser from 'cookie-parser';
+import jobRoutes from './routes/jobRoutes.js';
 
 
 const app = express(); /* instance created */
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/jobs', jobRoutes);
 
 /* module.exports = app; */
 export default app;
