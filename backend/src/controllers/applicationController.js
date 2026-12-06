@@ -48,4 +48,78 @@ const applyForJob = async (req, res) => {
     }
 };
 
-export { applyForJob };
+const getMyApplications = async (req, res) => {
+    try {
+        const applications = await Application.find({
+            applicant: req.user.id,
+        }).populate('job').sort({ createdAt: -1 });
+
+        if (applications.length === 0) {
+            return res.status(200).json({
+                success: true,
+                totalApplications: 0,
+                applications: [],
+            });
+        };
+
+        return res.status(200).json({
+            success: true,
+            totalApplications: applications.length,
+            message: 'your job applications',
+            applications,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+const getApplicantsForJob = async (req, res) => {
+    try {
+        const jobId = req.params.jobId;
+
+        const job = await Job.findOne({
+            _id: jobId,
+            createdBy: req.user.id,
+        });
+
+        if (!job) {
+            return res.status(404).json({
+                success: false,
+                message: 'Job not found',
+            });
+        };
+
+        const applicants = await Application.find({
+            job: jobId,
+        }).populate('applicant', 'name email phone').sort({ createdAt: -1 });
+
+
+        if (applicants.length === 0) {
+            return res.status(200).json({
+                success: true,
+                totalApplications: 0,
+                applicants: [],
+                message: 'No applicants applied for job',
+            });
+        };
+
+        return res.status(200).json({
+            success: true,
+            totalApplications: applicants.length,
+            job,
+            applicants,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { applyForJob, getMyApplications, getApplicantsForJob };
