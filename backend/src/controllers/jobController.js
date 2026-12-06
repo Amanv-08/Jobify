@@ -148,4 +148,24 @@ const deleteJob = async (req, res) => {
     }
 };
 
-export { createJob, getAllJobs, getSingleJob, jobUpdate, deleteJob };
+const getRecruiterJobs = async (req, res) => {
+    try {
+        const jobs = await Job.find({
+            createdBy: req.user.id,
+        }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            totalJobs: jobs.length,
+            jobs,
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { createJob, getAllJobs, getSingleJob, jobUpdate, deleteJob, getRecruiterJobs };
