@@ -81,4 +81,42 @@ const getSingleJob = async (req, res) => {
     }
 };
 
-export { createJob, getAllJobs, getSingleJob };
+const jobUpdate = async (req, res) => {
+    try {
+        const id = req.params.id;
+
+        const updatedData = req.body;
+
+        const job = await Job.findByIdAndUpdate(
+            {
+                _id: id,
+                createdBy: req.user.id,
+            },
+            updatedData,
+            {
+                new: true,
+                runValidators: true,
+            }
+        );
+
+        if (!job) {
+            return res.status(404).json({
+                success: false,
+                message: 'Job Not found',
+            });
+        };
+
+        return res.status(200).json({
+            success: true,
+            message: 'Updated Successfully',
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { createJob, getAllJobs, getSingleJob, jobUpdate };

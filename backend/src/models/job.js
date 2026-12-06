@@ -39,12 +39,6 @@ const jobSchema = new mongoose.Schema(
             max: {
                 type: Number,
                 min: 0,
-                validate: {
-                    validator: function (value) {
-                        return value >= this.salary.min;
-                    },
-                    message: 'Maximum salary must be greater than or equal to minimum salary',
-                },
             },
         },
 
