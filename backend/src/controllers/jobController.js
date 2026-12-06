@@ -56,4 +56,29 @@ const getAllJobs = async (req, res) => {
     }
 };
 
-export { createJob, getAllJobs };
+const getSingleJob = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const searchedJob = await Job.findById(id);
+
+        if (!searchedJob) {
+            return res.status(404).json({
+                success: false,
+                message: 'Job not found',
+            });
+        };
+
+        return res.status(200).json({
+            success: true,
+            job: searchedJob,
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { createJob, getAllJobs, getSingleJob };
