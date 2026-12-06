@@ -119,4 +119,33 @@ const jobUpdate = async (req, res) => {
     }
 };
 
-export { createJob, getAllJobs, getSingleJob, jobUpdate };
+const deleteJob = async (req, res) => {
+    try {
+        const id = req.params.id;
+
+        const job = await Job.findOneAndDelete({
+            _id: id,
+            createdBy: req.user.id,
+        });
+
+        if (!job) {
+            return res.status(404).json({
+                success: false,
+                message: 'Job not found'
+            });
+        };
+
+        return res.status(200).json({
+            success: true,
+            messsage: 'job deleted successfully',
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { createJob, getAllJobs, getSingleJob, jobUpdate, deleteJob };

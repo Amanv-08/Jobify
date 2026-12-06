@@ -1,7 +1,7 @@
 import express from 'express';
 import authMiddleware from '../middleware/authMiddleware.js';
 import authorizeRoles from '../middleware/roleMiddleware.js';
-import { createJob, getAllJobs, getSingleJob, jobUpdate } from '../controllers/jobController.js';
+import { createJob, deleteJob, getAllJobs, getSingleJob, jobUpdate } from '../controllers/jobController.js';
 
 
 const router = express.Router();
@@ -23,6 +23,13 @@ router.put(
     authMiddleware,
     authorizeRoles('recruiter'),
     jobUpdate
+);
+
+router.delete(
+    '/:id',
+    authMiddleware,
+    authorizeRoles('recruiter'),
+    deleteJob
 );
 
 export default router;
