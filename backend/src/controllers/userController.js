@@ -1,4 +1,5 @@
 import User from '../models/user.js';
+import imagekit from '../config/imagekit.js';
 
 const getMyProfile = async (req, res) => {
     try {
@@ -47,7 +48,7 @@ const updateMyProfile = async (req, res) => {
             req.user.id,
             updateData,
             {
-                new: true,
+                returnDocument: 'after', /* return the updated document instead of the old one */
                 runValidators: true,
             }
         );
@@ -72,4 +73,58 @@ const updateMyProfile = async (req, res) => {
     }
 };
 
-export { getMyProfile, updateMyProfile };
+
+const uploadResume = async (req, res) => {
+    try {
+        /* Check whether the user has uploaded a resume */
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please upload a resume',
+            });
+        }
+
+        /* Find the authenticated user before uploading the file */
+        const user = await User.findById(req.user.id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found',
+            });
+        }
+
+        /* Upload the resume buffer to ImageKit */
+        const result = await imagekit.upload({
+            file: req.file.buffer,
+            fileName: req.file.originalname,
+            folder: '/jobify/resumes',
+        });
+
+        /* Save the uploaded resume URL in the user's profile */
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user.id,
+            {
+                resume: result.url,
+            },
+            {
+                returnDocument: 'after',
+                runValidators: true,
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Resume uploaded successfully',
+            resume: updatedUser.resume,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { getMyProfile, updateMyProfile, uploadResume };
