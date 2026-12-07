@@ -4,6 +4,7 @@ import authRoutes from './routes/authRoutes.js';
 import cookieParser from 'cookie-parser';
 import jobRoutes from './routes/jobRoutes.js';
 import applicationRoutes from './routes/applicationRoutes.js'
+import userRoutes from './routes/userRoutes.js'
 
 
 const app = express(); /* instance created */
@@ -19,6 +20,7 @@ app.use(cookieParser());
 app.use('/api/auth', authRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/applications', applicationRoutes);
+app.use('/api/users', userRoutes);
 
 /* module.exports = app; */
 export default app;
