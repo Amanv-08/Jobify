@@ -1,3 +1,4 @@
+import { application } from 'express';
 import Application from '../models/application.js';
 
 import Job from '../models/job.js'
@@ -122,4 +123,59 @@ const getApplicantsForJob = async (req, res) => {
     }
 };
 
-export { applyForJob, getMyApplications, getApplicantsForJob };
+const updateApplicationStatus = async (req, res) => {
+    try {
+        const applicationId = req.params.applicationId;
+        const { status } = req.body;
+
+        const application = await Application.findById(applicationId).populate('job');
+
+        if (!application) {
+            return res.status(404).json({
+                success: false,
+                message: 'No application exists',
+            });
+        };
+
+        if (application.job.createdBy.toString() !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'You are not authorized to update this application',
+            });
+        };
+
+        const allowedStatus = ['pending', 'shortlisted', 'rejected', 'accepted'];
+
+        if (!allowedStatus.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid application status',
+            });
+        };
+
+        const updatedApplication = await Application.findOneAndUpdate({
+            _id: applicationId,
+            job: application.job._id,
+        },
+            { status },
+            {
+                new: true,
+                runValidators: true,
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Updated successfully',
+            updatedApplication,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { applyForJob, getMyApplications, getApplicantsForJob, updateApplicationStatus };

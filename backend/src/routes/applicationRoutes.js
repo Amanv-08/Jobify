@@ -1,7 +1,7 @@
 import express from 'express';
 import authMiddleware from '../middleware/authMiddleware.js';
 import authorizeRoles from '../middleware/roleMiddleware.js';
-import { applyForJob, getApplicantsForJob, getMyApplications } from '../controllers/applicationController.js';
+import { applyForJob, getApplicantsForJob, getMyApplications, updateApplicationStatus } from '../controllers/applicationController.js';
 
 const router = express.Router();
 
@@ -24,6 +24,13 @@ router.get(
     authMiddleware,
     authorizeRoles('recruiter'),
     getApplicantsForJob
+);
+
+router.put(
+    '/:applicationId/status',
+    authMiddleware,
+    authorizeRoles('recruiter'),
+    updateApplicationStatus
 );
 
 export default router;
