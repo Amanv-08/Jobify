@@ -1,7 +1,7 @@
 import express from 'express';
 import authMiddleware from '../middleware/authMiddleware.js';
 import authorizeRoles from '../middleware/roleMiddleware.js';
-import { createJob, deleteJob, getAllJobs, getRecruiterJobs, getSingleJob, jobUpdate } from '../controllers/jobController.js';
+import { createJob, deleteJob, getAllJobs, getRecruiterJobs, getSavedJobs, getSingleJob, jobUpdate, saveJob, unsaveJob } from '../controllers/jobController.js';
 
 
 const router = express.Router();
@@ -15,6 +15,20 @@ router.post(
 );
 
 router.get('/', getAllJobs);
+
+router.get(
+    '/saved-jobs',
+    authMiddleware,
+    authorizeRoles('seeker'),
+    getSavedJobs
+);
+
+router.get(
+    '/recruiter/my-jobs',
+    authMiddleware,
+    authorizeRoles('recruiter'),
+    getRecruiterJobs
+);
 
 router.get('/:id', getSingleJob);
 
@@ -32,11 +46,18 @@ router.delete(
     deleteJob
 );
 
-router.get(
-    '/recruiter/my-jobs',
+router.post(
+    '/:jobId/save',
     authMiddleware,
-    authorizeRoles('recruiter'),
-    getRecruiterJobs
-)
+    authorizeRoles('seeker'),
+    saveJob
+);
+
+router.delete(
+    '/:jobId/save',
+    authMiddleware,
+    authorizeRoles('seeker'),
+    unsaveJob
+);
 
 export default router;

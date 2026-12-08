@@ -1,4 +1,5 @@
 import Job from '../models/job.js';
+import User from '../models/user.js';
 
 const createJob = async (req, res) => {
     try {
@@ -168,4 +169,97 @@ const getRecruiterJobs = async (req, res) => {
     }
 };
 
-export { createJob, getAllJobs, getSingleJob, jobUpdate, deleteJob, getRecruiterJobs };
+const saveJob = async (req, res) => {
+    try {
+        const { jobId } = req.params;
+
+        const job = await Job.findById(jobId);
+
+        if (!job) {
+            return res.status(404).json({
+                success: false,
+                message: 'Job not found',
+            });
+        };
+
+        const user = await User.findByIdAndUpdate(
+            req.user.id,
+            {
+                $addToSet: { savedJobs: jobId },
+            },
+            {
+                returnDocument: 'after',
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Job saved Successfully',
+            savedJobs: user.savedJobs,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+const getSavedJobs = async (req, res) => {
+    try {
+
+        const user = await User.findById(req.user.id).populate('savedJobs').sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            totalSavedJobs: user.savedJobs.length,
+            savedJob: user.savedJobs,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+const unsaveJob = async (req, res) => {
+    try {
+        const { jobId } = req.params;
+
+        const job = await Job.findById(jobId);
+
+        if (!job) {
+            return res.status(404).json({
+                success: false,
+                message: 'Job not found',
+            });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            req.user.id,
+            {
+                $pull: { savedJobs: jobId },
+            },
+            {
+                returnDocument: 'after',
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Job removed from saved jobs',
+            savedJobs: user.savedJobs,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { createJob, getAllJobs, getSingleJob, jobUpdate, deleteJob, getRecruiterJobs, saveJob, getSavedJobs, unsaveJob };
