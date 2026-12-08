@@ -35,18 +35,79 @@ const createJob = async (req, res) => {
 
 const getAllJobs = async (req, res) => {
     try {
-        const jobs = await Job.find({ status: 'open' })
-            .populate('createdBy', 'name email')
-            .sort({ createdAt: -1 });
-        if (jobs.length === 0) {
-            return res.status(404).json({
+        const { location, employmentType, experienceLevel, search } = req.query;
+
+        /* Get pagination values; use defaults only when parameters are missing */
+        const page = req.query.page === undefined ? 1 : Number(req.query.page);
+        const limit = req.query.limit === undefined ? 10 : Number(req.query.limit);
+
+        /* Validate pagination parameters before database queries */
+        if (
+            !Number.isInteger(page) ||
+            !Number.isInteger(limit) ||
+            page < 1 ||
+            limit < 1 ||
+            limit > 50
+        ) {
+            return res.status(400).json({
                 success: false,
-                message: 'no jobs found',
-            })
+                message: 'Invalid pagination parameters. Page must be at least 1 and limit must be between 1 and 50.',
+            });
+        };
+        /* Calculate how many jobs should be skipped */
+        const skip = (page - 1) * limit;
+
+        const filter = {
+            status: 'open',
         };
 
-        res.status(200).json({
-            jobs: jobs
+        /* Search jobs by title or company name */
+        if (search) {
+            filter.$or = [
+                {
+                    title: {
+                        $regex: search,
+                        $options: 'i',
+                    },
+                },
+                {
+                    company: {
+                        $regex: search,
+                        $options: 'i',
+                    },
+                },
+            ];
+        };
+
+        if (location) {
+            filter.location = location;
+        };
+
+        if (employmentType) {
+            filter.employmentType = employmentType;
+        };
+
+        if (experienceLevel) {
+            filter.experienceLevel = experienceLevel;
+        };
+
+        const jobs = await Job.find(filter) /* Fetch filtered jobs with recruiter details and pagination */
+            .populate('createdBy', 'name email')
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        const totalJobs = await Job.countDocuments(filter); /* Count all jobs matching the same filters */
+
+        const totalPages = Math.ceil(totalJobs / limit); /* Calculate total number of pages */
+        
+        return res.status(200).json({ 
+            success: true,
+            totalJobs,
+            currentPage: page,
+            totalPages,
+            limit,
+            jobs,
         });
 
     } catch (err) {
