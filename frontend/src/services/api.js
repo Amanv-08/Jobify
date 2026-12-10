@@ -4,9 +4,6 @@ import axios from 'axios';
 const API = axios.create({
     baseURL: 'http://localhost:3000/api',
     withCredentials: true,  /* Send and receive authentication cookies */
-    headers: {
-        'Content-Type': 'application/json',
-    },
 });
 
 export default API;

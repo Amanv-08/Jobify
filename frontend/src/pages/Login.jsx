@@ -2,16 +2,21 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import API from '../services/api.js';
+import { useContext } from 'react';
+import AuthContext from '../context/AuthContext.jsx';
 
 
 function Login() {
-    
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const navigate = useNavigate();
 
+    const { setUser } = useContext(AuthContext);
+
     const handleLogin = async (evt) => {
         evt.preventDefault();
+        console.log('Login function called');
 
         try {
             const response = await API.post('/auth/login', {
@@ -20,6 +25,8 @@ function Login() {
             });
 
             console.log(response.data);
+
+            setUser(response.data.user);
 
             navigate('/');
 
