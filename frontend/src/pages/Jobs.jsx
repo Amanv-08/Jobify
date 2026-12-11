@@ -31,7 +31,7 @@ function Jobs() {
             setApplyingJobId(jobId);
             setMessage('');
 
-            const response = await API.post(`/applications/${jobId}/apply`);
+            await API.post(`/applications/${jobId}/apply`);
 
         } catch (err) {
             setMessage(
