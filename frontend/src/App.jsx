@@ -5,6 +5,7 @@ import Register from './pages/Register.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import Profile from './pages/Profile.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
+import Jobs from './pages/Jobs.jsx';
 
 function App() {
   return (
@@ -19,9 +20,11 @@ function App() {
           <Route
             path='/login'
             element={<Login />} />
+
           <Route
             path='/register'
             element={<Register />} />
+
           <Route
             path='/profile'
             element={
@@ -30,6 +33,9 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route path='/jobs' element={<Jobs />} />
+
         </Routes>
       </AuthProvider>
     </BrowserRouter>
