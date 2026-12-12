@@ -7,13 +7,14 @@ import Profile from './pages/Profile.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import Jobs from './pages/Jobs.jsx';
 import MyApplications from './pages/MyApplications.jsx';
+import RecruiterDashboard from './pages/RecruiterDashboard.jsx';
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          
+
           {/* Existing landing page */}
           <Route path='/'
             element={<Home />} />
@@ -41,6 +42,12 @@ function App() {
           <Route path='/my-applications' element={
             <ProtectedRoute>
               <MyApplications />
+            </ProtectedRoute>
+          } />
+
+          <Route path='/recruiter/dashboard' element={
+            <ProtectedRoute allowedRoles={['recruiter']}>
+              <RecruiterDashboard />
             </ProtectedRoute>
           } />
 
