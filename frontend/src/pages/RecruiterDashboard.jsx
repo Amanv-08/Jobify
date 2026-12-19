@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import API from '../services/api';
+import { Link } from 'react-router-dom';
 
 function RecruiterDashboard() {
 
@@ -108,15 +109,18 @@ function RecruiterDashboard() {
                                     <span>{job.experienceLevel}</span>
                                 </div>
 
-                                <div className='mt-6'>
-
+                                <div className='mt-6 flex flex-col gap-3 sm:flex-row'>
                                     <button
                                         onClick={() => handleViewApplicants(job._id)}
-                                        className='w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition'
-                                    >
+                                        className='flex-1 rounded-lg bg-blue-600 py-3 font-medium text-white transition hover:bg-blue-700'>
                                         View Applicants
                                     </button>
 
+                                    <Link
+                                        to={`/edit-job/${job._id}`}
+                                        className='flex-1 rounded-lg bg-emerald-600 py-3 text-center font-medium text-white transition hover:bg-emerald-700'>
+                                        Edit Job
+                                    </Link>
                                 </div>
 
                             </div>

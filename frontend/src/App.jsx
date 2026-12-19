@@ -9,6 +9,7 @@ import Jobs from './pages/Jobs.jsx';
 import MyApplications from './pages/MyApplications.jsx';
 import RecruiterDashboard from './pages/RecruiterDashboard.jsx';
 import CreateJob from './pages/CreateJob.jsx';
+import EditJob from './pages/EditJob.jsx';
 
 function App() {
   return (
@@ -55,6 +56,12 @@ function App() {
           <Route path='/create-job' element={
             <ProtectedRoute allowedRoles={['recruiter']}>
               <CreateJob />
+            </ProtectedRoute>
+          } />
+
+          <Route path='/edit-job/:id' element={
+            <ProtectedRoute allowedRoles={['recruiter']}>
+              <EditJob />
             </ProtectedRoute>
           } />
 

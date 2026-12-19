@@ -100,8 +100,8 @@ const getAllJobs = async (req, res) => {
         const totalJobs = await Job.countDocuments(filter); /* Count all jobs matching the same filters */
 
         const totalPages = Math.ceil(totalJobs / limit); /* Calculate total number of pages */
-        
-        return res.status(200).json({ 
+
+        return res.status(200).json({
             success: true,
             totalJobs,
             currentPage: page,
@@ -149,7 +149,7 @@ const jobUpdate = async (req, res) => {
 
         const updatedData = req.body;
 
-        const job = await Job.findByIdAndUpdate(
+        const job = await Job.findOneAndUpdate(
             {
                 _id: id,
                 createdBy: req.user.id,
@@ -171,6 +171,7 @@ const jobUpdate = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: 'Updated Successfully',
+            job,
         });
 
     } catch (err) {
