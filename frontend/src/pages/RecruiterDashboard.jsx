@@ -11,6 +11,8 @@ function RecruiterDashboard() {
     const [selectedJobId, setSelectedJobId] = useState(null);
     const [applicantsLoading, setApplicantsLoading] = useState(false);
 
+    const [message, setMessage] = useState('');
+
     useEffect(() => {
 
         const fetchMyJobs = async () => {
@@ -41,9 +43,37 @@ function RecruiterDashboard() {
             setApplicants(response.data.applicants);
 
         } catch (err) {
-            console.log(err.response?.data?.message || 'Failed')
+            console.log(err.response?.data?.message || 'Failed');
         } finally {
             setApplicantsLoading(false);
+        }
+    };
+
+    const handleDeleteJob = async (jobId) => {
+
+        const confirmDelete = window.confirm('Are you sure you want to delete this job');
+
+        if (!confirmDelete) return
+
+        try {
+            const response = await API.delete(`/jobs/${jobId}`);
+
+            console.log(response.data.message);
+            setMessage('Job deleted successfully!');
+
+            setJobs((prevJobs) =>
+                prevJobs.filter((job) => job._id !== jobId)
+            );
+
+            if (selectedJobId === jobId) {
+                setSelectedJobId(null);
+                setApplicants([]);
+            };
+
+        } catch (err) {
+            // console.log('Delete Job Error:', err);
+
+            setMessage(err.response?.data?.message || 'Failed to delete job');
         }
     };
 
@@ -58,10 +88,17 @@ function RecruiterDashboard() {
                 )
             );
 
+            setMessage(response.data.message || 'Status updated successfully!');
+
+            setTimeout(() => {
+                setMessage('');
+            }, 3000);
+
             console.log(response.data.message);
 
         } catch (err) {
             console.log('Status Update Error:', err);
+            setMessage(err.response?.data?.message || 'Failed to update applicant status');
         }
     };
 
@@ -81,6 +118,12 @@ function RecruiterDashboard() {
                 <p className='text-slate-400 mb-8'>
                     Manage your jobs and applicants
                 </p>
+
+                {message && (
+                    <p className='mb-4 rounded-lg bg-green-900 p-3 text-green-300'>
+                        {message}
+                    </p>
+                )}
 
                 <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
 
@@ -121,6 +164,13 @@ function RecruiterDashboard() {
                                         className='flex-1 rounded-lg bg-emerald-600 py-3 text-center font-medium text-white transition hover:bg-emerald-700'>
                                         Edit Job
                                     </Link>
+
+                                    <button
+                                        onClick={() => handleDeleteJob(job._id)}
+                                        className='flex-1 rounded-lg bg-red-600 py-3 font-medium text-white hover:bg-red-700'
+                                    >
+                                        Delete Job
+                                    </button>
                                 </div>
 
                             </div>
