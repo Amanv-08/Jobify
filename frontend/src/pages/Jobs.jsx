@@ -9,12 +9,18 @@ function Jobs() {
     const [applyingJobId, setApplyingJobId] = useState(null);
     const [message, setMessage] = useState('');
 
+    const [savedJobs, setSavedJobs] = useState([]);
+
     useEffect(() => {
         const jobs = async () => {
             try {
                 const response = await API.get('/jobs');
 
                 setJobs(response.data.jobs);
+
+                const savedResponse = await API.get('/jobs/saved-jobs');
+
+                setSavedJobs(savedResponse.data.savedJob.map((job) => job._id));
 
             } catch (err) {
                 console.log(err.response?.data?.message || 'jobs fetch failed');
@@ -39,6 +45,38 @@ function Jobs() {
             );
         } finally {
             setApplyingJobId(null);
+        }
+    };
+
+    const handleSaveJob = async (jobId) => {
+        try {
+            setMessage('');
+
+            const response = await API.post(`/jobs/${jobId}/save`);
+
+            setSavedJobs((prevJobs) => [...prevJobs, jobId]);
+
+            setMessage(response.data.message || 'Job saved successfully!');
+
+        } catch (err) {
+            setMessage(err.response?.data?.message || 'Failed to save job');
+        }
+    };
+
+    const handleUnsaveJob = async (jobId) => {
+        try {
+            setMessage('');
+
+            const response = await API.delete(`/jobs/${jobId}/save`);
+
+            setSavedJobs((prevJobs) =>
+                prevJobs.filter((id) => id !== jobId)
+            );
+
+            setMessage(response.data.message || 'Job removed from saved jobs!');
+
+        } catch (err) {
+            setMessage(err.response?.data?.message || 'Failed to remove saved job');
         }
     };
 
@@ -114,6 +152,20 @@ function Jobs() {
                                 className='mt-5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-600 text-white px-5 py-2 rounded-lg'
                             >
                                 {applyingJobId === job._id ? 'Applying...' : 'Apply Now'}
+                            </button>
+
+                            <button
+                                onClick={() =>
+                                    savedJobs.includes(job._id)
+                                        ? handleUnsaveJob(job._id)
+                                        : handleSaveJob(job._id)
+                                }
+                                className={`mt-5 mr-3 ml-3 text-white px-5 py-2 rounded-lg ${savedJobs.includes(job._id)
+                                    ? 'bg-red-600 hover:bg-red-700'
+                                    : 'bg-green-600 hover:bg-green-700'
+                                    }`}
+                            >
+                                {savedJobs.includes(job._id) ? 'Unsave Job' : 'Save Job'}
                             </button>
 
                         </div>

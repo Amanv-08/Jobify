@@ -10,6 +10,7 @@ import MyApplications from './pages/MyApplications.jsx';
 import RecruiterDashboard from './pages/RecruiterDashboard.jsx';
 import CreateJob from './pages/CreateJob.jsx';
 import EditJob from './pages/EditJob.jsx';
+import SavedJobs from './pages/SavedJobs.jsx';
 
 function App() {
   return (
@@ -65,7 +66,13 @@ function App() {
             </ProtectedRoute>
           } />
 
+          <Route path='/saved-jobs' element={
+            <ProtectedRoute allowedRoles={['seeker']}>
+              <SavedJobs/>
+            </ProtectedRoute>
+          }>
 
+          </Route>
         </Routes>
       </AuthProvider>
     </BrowserRouter>
