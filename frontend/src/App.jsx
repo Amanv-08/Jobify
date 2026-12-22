@@ -11,6 +11,7 @@ import RecruiterDashboard from './pages/RecruiterDashboard.jsx';
 import CreateJob from './pages/CreateJob.jsx';
 import EditJob from './pages/EditJob.jsx';
 import SavedJobs from './pages/SavedJobs.jsx';
+import JobDetails from './pages/JobDetails.jsx';
 
 function App() {
   return (
@@ -71,8 +72,10 @@ function App() {
               <SavedJobs/>
             </ProtectedRoute>
           }>
-
           </Route>
+
+          <Route path='/jobs/:id' element={<JobDetails/>}/>
+          
         </Routes>
       </AuthProvider>
     </BrowserRouter>
