@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import API from '../services/api';
-import { Link } from 'react-router-dom';
+
+import RecruiterJobList from '../components/dashboard/RecruiterJobList';
+import ApplicantsList from '../components/dashboard/ApplicantsList';
+import DashboardStats from '../components/dashboard/DashboardStats';
+import ApplicationStatusChart from '../components/dashboard/ApplicationStatusChart';
+import MonthlyApplicationsChart from '../components/dashboard/MonthlyApplicationsChart';
 
 function RecruiterDashboard() {
 
@@ -11,7 +16,27 @@ function RecruiterDashboard() {
     const [selectedJobId, setSelectedJobId] = useState(null);
     const [applicantsLoading, setApplicantsLoading] = useState(false);
 
+    // Store recruiter dashboard statistics
+    const [stats, setStats] = useState(null);
+
+    // Track statistics loading
+    const [statsLoading, setStatsLoading] = useState(true);
+
     const [message, setMessage] = useState('');
+
+    // Fetch recruiter dashboard statistics
+    const fetchStats = async () => {
+        try {
+            const response = await API.get('/applications/recruiter/stats');
+
+            setStats(response.data);
+
+        } catch (err) {
+            console.log(err.response?.data?.message || 'Failed to fetch statistics');
+        } finally {
+            setStatsLoading(false);
+        }
+    };
 
     useEffect(() => {
 
@@ -29,6 +54,7 @@ function RecruiterDashboard() {
         };
 
         fetchMyJobs();
+        fetchStats();
 
     }, []);
 
@@ -119,160 +145,48 @@ function RecruiterDashboard() {
                     Manage your jobs and applicants
                 </p>
 
+                {/* Dashboard Statistics */}
+                {statsLoading ? (
+                    <p className='text-slate-400 mb-8'>
+                        Loading statistics...
+                    </p>
+                ) : stats && (
+                    <DashboardStats stats={stats} />
+                )}
+
+                {/* Application Status Graph */}
+                <ApplicationStatusChart
+                    stats={stats}
+                    statsLoading={statsLoading}
+                />
+
+                {/* Monthly Applications Graph */}
+                <MonthlyApplicationsChart
+                    stats={stats}
+                    statsLoading={statsLoading}
+                />
+
                 {message && (
                     <p className='mb-4 rounded-lg bg-green-900 p-3 text-green-300'>
                         {message}
                     </p>
                 )}
 
-                <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+                {/* Recruiter Job List */}
 
-                    {jobs.length === 0 ? (
-                        <p className='text-slate-400'>
-                            You have not posted any jobs yet.
-                        </p>
-                    ) : (
-                        jobs.map((job) => (
-                            <div
-                                key={job._id}
-                                className='bg-slate-900 border border-slate-800 rounded-2xl p-6 hover:border-blue-500/50 transition'
-                            >
+                <RecruiterJobList
+                    jobs={jobs}
+                    handleViewApplicants={handleViewApplicants}
+                    handleDeleteJob={handleDeleteJob}
+                />
 
-                                <h2 className='text-xl font-semibold text-white'>
-                                    {job.title}
-                                </h2>
-
-                                <p className='text-blue-400 mt-2'>
-                                    {job.company}
-                                </p>
-
-                                <div className='flex flex-wrap gap-3 mt-4 text-sm text-slate-400'>
-                                    <span>{job.location}</span>
-                                    <span>{job.employmentType}</span>
-                                    <span>{job.experienceLevel}</span>
-                                </div>
-
-                                <div className='mt-6 flex flex-col gap-3 sm:flex-row'>
-                                    <button
-                                        onClick={() => handleViewApplicants(job._id)}
-                                        className='flex-1 rounded-lg bg-blue-600 py-3 font-medium text-white transition hover:bg-blue-700'>
-                                        View Applicants
-                                    </button>
-
-                                    <Link
-                                        to={`/edit-job/${job._id}`}
-                                        className='flex-1 rounded-lg bg-emerald-600 py-3 text-center font-medium text-white transition hover:bg-emerald-700'>
-                                        Edit Job
-                                    </Link>
-
-                                    <button
-                                        onClick={() => handleDeleteJob(job._id)}
-                                        className='flex-1 rounded-lg bg-red-600 py-3 font-medium text-white hover:bg-red-700'
-                                    >
-                                        Delete Job
-                                    </button>
-                                </div>
-
-                            </div>
-                        ))
-                    )}
-
-                </div>
-
-                {selectedJobId && (
-                    <div className='mt-12'>
-
-                        <div className='flex items-center justify-between mb-6'>
-                            <div>
-                                <h2 className='text-2xl font-bold text-white'>
-                                    Job Applicants
-                                </h2>
-
-                                <p className='text-slate-400 mt-1'>
-                                    Manage candidates who applied for this job.
-                                </p>
-                            </div>
-
-                            <span className='bg-blue-500/10 text-blue-400 px-4 py-2 rounded-full text-sm'>
-                                {applicants.length} Applicants
-                            </span>
-                        </div>
-
-                        {applicantsLoading ? (
-                            <p className='text-slate-400'>Loading applicants...</p>
-                        ) : applicants.length === 0 ? (
-                            <p className='text-slate-400'>
-                                No applicants found for this job.
-                            </p>
-                        ) : (
-                            <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
-
-                                {applicants.map((application) => (
-                                    <div
-                                        key={application._id}
-                                        className='bg-slate-900 border border-slate-800 rounded-xl p-6'
-                                    >
-
-                                        <div className='flex items-center gap-4 mb-5'>
-
-                                            <div className='w-12 h-12 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center text-xl font-bold'>
-                                                {application.applicant.name?.charAt(0).toUpperCase()}
-                                            </div>
-
-                                            <div>
-                                                <h3 className='text-lg font-semibold text-white'>
-                                                    {application.applicant.name}
-                                                </h3>
-
-                                                <p className='text-sm text-slate-400'>
-                                                    {application.applicant.email}
-                                                </p>
-                                            </div>
-                                            <span className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${application.status === 'pending'
-                                                ? 'bg-yellow-500/20 text-yellow-400'
-                                                : application.status === 'shortlisted'
-                                                    ? 'bg-blue-500/20 text-blue-400'
-                                                    : application.status === 'accepted'
-                                                        ? 'bg-green-500/20 text-green-400'
-                                                        : 'bg-red-500/20 text-red-400'
-                                                }`}>
-                                                {application.status}
-                                            </span>
-
-                                        </div>
-
-                                        <div className='border-t border-slate-800 pt-4'>
-
-                                            <label className='block text-sm text-slate-400 mb-2'>
-                                                Application Status
-                                            </label>
-
-                                            <select
-                                                value={application.status}
-                                                onChange={(e) =>
-                                                    handleUpdateStatus(
-                                                        application._id,
-                                                        e.target.value
-                                                    )
-                                                }
-                                                className='w-full bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-3 outline-none focus:border-blue-500'
-                                            >
-                                                <option value='pending'>Pending</option>
-                                                <option value='shortlisted'>Shortlisted</option>
-                                                <option value='rejected'>Rejected</option>
-                                                <option value='accepted'>Accepted</option>
-                                            </select>
-
-                                        </div>
-
-                                    </div>
-                                ))}
-
-                            </div>
-                        )}
-
-                    </div>
-                )}
+                {/* Applicants List */}
+                <ApplicantsList
+                    selectedJobId={selectedJobId}
+                    applicants={applicants}
+                    applicantsLoading={applicantsLoading}
+                    handleUpdateStatus={handleUpdateStatus}
+                />
 
             </div>
 

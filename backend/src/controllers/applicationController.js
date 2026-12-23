@@ -1,4 +1,3 @@
-import { application } from 'express';
 import Application from '../models/application.js';
 
 import Job from '../models/job.js'
@@ -96,7 +95,7 @@ const getApplicantsForJob = async (req, res) => {
 
         const applicants = await Application.find({
             job: jobId,
-        }).populate('applicant', 'name email phone').sort({ createdAt: -1 });
+        }).populate('applicant', 'name email phone resume').sort({ createdAt: -1 });
 
 
         if (applicants.length === 0) {
@@ -178,4 +177,74 @@ const updateApplicationStatus = async (req, res) => {
     }
 };
 
-export { applyForJob, getMyApplications, getApplicantsForJob, updateApplicationStatus };
+const getRecruiterStats = async (req, res) => {
+    try {
+        // Find all jobs created by the logged-in recruiter
+        const jobs = await Job.find({
+            createdBy: req.user.id,
+        }).select('_id');
+
+        // Get all job IDs
+        const jobIds = jobs.map((job) => job._id);
+
+        // Get total applications for recruiter's jobs
+        const totalApplicants = await Application.countDocuments({
+            job: { $in: jobIds },
+        });
+
+        // Count applications according to their status
+        const statusStats = await Application.aggregate([
+            {
+                $match: {
+                    job: { $in: jobIds },
+                },
+            },
+            {
+                $group: {
+                    _id: '$status',
+                    count: { $sum: 1 },
+                },
+            },
+        ]);
+
+        // Get monthly application statistics
+        const monthlyStats = await Application.aggregate([
+            {
+                $match: {
+                    job: { $in: jobIds },
+                },
+            },
+            {
+                $group: {
+                    _id: {
+                        year: { $year: '$createdAt' },
+                        month: { $month: '$createdAt' },
+                    },
+                    totalApplications: { $sum: 1 },
+                },
+            },
+            {
+                $sort: {
+                    '_id.year': 1,
+                    '_id.month': 1,
+                },
+            },
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            totalJobs: jobs.length,
+            totalApplicants,
+            statusStats,
+            monthlyStats,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { applyForJob, getMyApplications, getApplicantsForJob, updateApplicationStatus, getRecruiterStats };
