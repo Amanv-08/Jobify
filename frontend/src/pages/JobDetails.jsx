@@ -1,7 +1,11 @@
 
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import API from '../services/api';
+
+import JobInfo from '../components/jobDetails/JobInfo';
+import JobSkills from '../components/jobDetails/JobSkills';
+import JobActions from '../components/jobDetails/JobActions';
 
 function JobDetails() {
 
@@ -14,7 +18,6 @@ function JobDetails() {
     const [isSaved, setIsSaved] = useState(false);
     const [saving, setSaving] = useState(false);
 
-    /* Get job ID from URL */
     const { id } = useParams();
 
     useEffect(() => {
@@ -100,98 +103,25 @@ function JobDetails() {
 
             <div className='max-w-4xl mx-auto bg-slate-900 border border-slate-700 rounded-xl p-8'>
 
-                <h1 className='text-3xl font-bold text-white'>
-                    {job.title}
-                </h1>
+                {/* Job information component */}
+                <JobInfo job={job} />
 
-                <p className='text-blue-400 mt-3 text-xl'>
-                    {job.company}
-                </p>
+                {/* Required skills component */}
+                <JobSkills skills={job.skills} />
 
-                <p className='text-slate-400 mt-3'>
-                    Location: {job.location}
-                </p>
-
-                <p className='text-slate-300 mt-3'>
-                    Employment: {job.employmentType}
-                </p>
-
-                <p className='text-slate-300 mt-3'>
-                    Experience: {job.experienceLevel}
-                </p>
-
-                <p className='text-slate-300 mt-3'>
-                    Salary: ₹{job.salary?.min} - ₹{job.salary?.max}
-                </p>
-
-                <div className='mt-6'>
-                    <h2 className='text-xl font-semibold text-white'>
-                        Job Description
-                    </h2>
-
-                    <p className='text-slate-300 mt-3 whitespace-pre-line'>
-                        {job.description}
-                    </p>
-                </div>
-
-                <div className='mt-6'>
-
-                    <h2 className='text-xl font-semibold text-white'>
-                        Required Skills
-                    </h2>
-
-                    <div className='flex flex-wrap gap-2 mt-3'>
-                        {job.skills?.map((skill, index) => (
-                            <span
-                                key={index}
-                                className='bg-slate-800 text-blue-400 px-3 py-2 rounded-lg'
-                            >
-                                {skill}
-                            </span>
-                        ))}
-                    </div>
-
-                </div>
-
-                {message && (
-                    <p className='mt-5 text-blue-400'>
-                        {message}
-                    </p>
-                )}
-
-                <button
-                    onClick={handleApply}
-                    disabled={applying}
-                    className='mt-6 bg-green-600 hover:bg-green-700 disabled:bg-slate-600 text-white px-6 py-3 rounded-lg'
-                >
-                    {applying ? 'Applying...' : 'Apply Now'}
-                </button>
-
-                <button
-                    onClick={handleSaveJob}
-                    disabled={saving}
-                    className={`mt-6 ml-3 text-white px-6 py-3 rounded-lg disabled:bg-slate-600 ${isSaved
-                        ? 'bg-red-600 hover:bg-red-700'
-                        : 'bg-blue-600 hover:bg-blue-700'
-                        }`}
-                >
-                    {saving
-                        ? 'Please wait...'
-                        : isSaved
-                            ? 'Unsave Job'
-                            : 'Save Job'}
-                </button>
-
-                <Link
-                    to='/jobs'
-                    className='ml-3 bg-slate-700 hover:bg-slate-600 text-white px-6 py-3 rounded-lg inline-block'
-                >
-                    Back to Jobs
-                </Link>
+                {/* Job actions component */}
+                <JobActions
+                    onApply={handleApply}
+                    onSave={handleSaveJob}
+                    applying={applying}
+                    saving={saving}
+                    isSaved={isSaved}
+                    message={message}
+                />
 
             </div>
         </div>
     );
-}
+};
 
 export default JobDetails;
