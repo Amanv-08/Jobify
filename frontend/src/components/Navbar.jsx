@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import AuthContext from '../context/AuthContext';
 import { Link } from 'react-router-dom';
+import NotificationBell from './notifications/NotificationBell';
 
 
 function Navbar() {
@@ -10,7 +11,6 @@ function Navbar() {
     if (loading) {
         return <p>Loading...</p>;
     }
-
 
     return (
         <nav className='bg-slate-900 border-b border-slate-800 px-6 py-4'>
@@ -23,7 +23,7 @@ function Navbar() {
                 </Link>
 
                 {/* Navigation Links */}
-                <div className='flex items-center gap-6'>
+                <div  className='flex items-center gap-6'>
 
                     {user ? (
                         <>
@@ -60,6 +60,10 @@ function Navbar() {
                             <span className='text-white'>
                                 Hi, {user.name}
                             </span>
+
+                            {user.role === 'seeker' && (
+                                <NotificationBell />
+                            )}
 
                             <button
                                 onClick={logout}

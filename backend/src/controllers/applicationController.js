@@ -1,4 +1,5 @@
 import Application from '../models/application.js';
+import Notification from '../models/notification.js';
 
 import Job from '../models/job.js'
 
@@ -163,6 +164,13 @@ const updateApplicationStatus = async (req, res) => {
             }
         );
 
+        // Create notification for the applicant
+        await Notification.create({
+            recipient: application.applicant,
+            message: `Your application status has been updated to ${status}.`,
+            application: application._id
+        });
+
         return res.status(200).json({
             success: true,
             message: 'Updated successfully',
@@ -247,4 +255,65 @@ const getRecruiterStats = async (req, res) => {
     }
 };
 
-export { applyForJob, getMyApplications, getApplicantsForJob, updateApplicationStatus, getRecruiterStats };
+const getMyNotifications = async (req, res) => {
+    try {
+        // Find notifications of logged-in user
+        const notifications = await Notification.find({
+            recipient: req.user.id,
+        }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            totalNotifications: notifications.length,
+            notifications,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+
+const markNotificationAsRead = async (req, res) => {
+    try {
+        const notificationId = req.params.notificationId;
+
+        // Find notification belonging to logged-in user
+        const notification = await Notification.findOneAndUpdate(
+            {
+                _id: notificationId,
+                recipient: req.user.id,
+            },
+            {
+                isRead: true,
+            },
+            {
+                new: true,
+            }
+        );
+
+        if (!notification) {
+            return res.status(404).json({
+                success: false,
+                message: 'Notification not found',
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Notification marked as read',
+            notification,
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+};
+
+export { applyForJob, getMyApplications, getApplicantsForJob, updateApplicationStatus, getRecruiterStats, getMyNotifications, markNotificationAsRead };
