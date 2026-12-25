@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import jobRoutes from './routes/jobRoutes.js';
 import applicationRoutes from './routes/applicationRoutes.js'
 import userRoutes from './routes/userRoutes.js'
+import errorMiddleware from './middleware/errorMiddleware.js';
 
 
 const app = express(); /* instance created */
@@ -21,6 +22,11 @@ app.use('/api/auth', authRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/users', userRoutes);
+
+
+/* Global Error Handling Middleware */
+app.use(errorMiddleware);
+
 
 /* module.exports = app; */
 export default app;

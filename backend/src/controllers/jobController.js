@@ -1,7 +1,8 @@
 import Job from '../models/job.js';
 import User from '../models/user.js';
+import mongoose from 'mongoose';
 
-const createJob = async (req, res) => {
+const createJob = async (req, res, next) => {
     try {
         const { title, company, description, location, employmentType, salary, skills, experienceLevel } = req.body;
         const createdBy = req.user.id;
@@ -26,16 +27,18 @@ const createJob = async (req, res) => {
             job,
         });
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-const getAllJobs = async (req, res) => {
+const getAllJobs = async (req, res, next) => {
     try {
-        const { location, employmentType, experienceLevel, search } = req.query;
+        const { location, employmentType, experienceLevel } = req.query;
+
+        /* Escape special regex characters */
+        const search = req.query.search
+            ? req.query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            : '';
 
         /* Get pagination values; use defaults only when parameters are missing */
         const page = req.query.page === undefined ? 1 : Number(req.query.page);
@@ -111,16 +114,21 @@ const getAllJobs = async (req, res) => {
         });
 
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-const getSingleJob = async (req, res) => {
+const getSingleJob = async (req, res, next) => {
     try {
         const { id } = req.params;
+
+        /* Check whether ID is a valid MongoDB ObjectId */
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid job ID',
+            });
+        };
 
         const searchedJob = await Job.findById(id);
 
@@ -136,18 +144,49 @@ const getSingleJob = async (req, res) => {
             job: searchedJob,
         });
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-const jobUpdate = async (req, res) => {
+const jobUpdate = async (req, res, next) => {
     try {
         const id = req.params.id;
 
-        const updatedData = req.body;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid job ID',
+            });
+        };
+
+        /* Only these fields are allowed to be updated */
+        const allowedFields = [
+            'title',
+            'company',
+            'description',
+            'location',
+            'employmentType',
+            'salary',
+            'skills',
+            'experienceLevel',
+        ];
+
+        const updatedData = {};
+
+        /* Copy only allowed fields from request body */
+        allowedFields.forEach((field) => {
+            if (req.body[field] !== undefined) {
+                updatedData[field] = req.body[field];
+            }
+        });
+
+        /* Don't allow an empty update request */
+        if (Object.keys(updatedData).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'No valid fields provided for update',
+            });
+        }
 
         const job = await Job.findOneAndUpdate(
             {
@@ -175,16 +214,20 @@ const jobUpdate = async (req, res) => {
         });
 
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-const deleteJob = async (req, res) => {
+const deleteJob = async (req, res, next) => {
     try {
         const id = req.params.id;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid job ID',
+            });
+        }
 
         const job = await Job.findOneAndDelete({
             _id: id,
@@ -200,18 +243,15 @@ const deleteJob = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            messsage: 'job deleted successfully',
+            message: 'Job deleted successfully',
         });
 
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-const getRecruiterJobs = async (req, res) => {
+const getRecruiterJobs = async (req, res, next) => {
     try {
         const jobs = await Job.find({
             createdBy: req.user.id,
@@ -224,16 +264,21 @@ const getRecruiterJobs = async (req, res) => {
         });
 
     } catch (err) {
-        res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-const saveJob = async (req, res) => {
+const saveJob = async (req, res, next) => {
     try {
         const { jobId } = req.params;
+
+        /* Check whether ID is a valid MongoDB ObjectId */
+        if (!mongoose.Types.ObjectId.isValid(jobId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid job ID',
+            });
+        };
 
         const job = await Job.findById(jobId);
 
@@ -250,9 +295,16 @@ const saveJob = async (req, res) => {
                 $addToSet: { savedJobs: jobId },
             },
             {
-                returnDocument: 'after',
+                new: true,
             }
         );
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found',
+            });
+        }
 
         return res.status(200).json({
             success: true,
@@ -261,17 +313,26 @@ const saveJob = async (req, res) => {
         });
 
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-const getSavedJobs = async (req, res) => {
+const getSavedJobs = async (req, res, next) => {
     try {
 
-        const user = await User.findById(req.user.id).populate('savedJobs').sort({ createdAt: -1 });
+        const user = await User.findById(req.user.id).populate({
+            path: 'savedJobs',
+            options: {
+                sort: { createdAt: -1 },
+            },
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found',
+            });
+        }
 
         return res.status(200).json({
             success: true,
@@ -280,16 +341,21 @@ const getSavedJobs = async (req, res) => {
         });
 
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-const unsaveJob = async (req, res) => {
+const unsaveJob = async (req, res, next) => {
     try {
         const { jobId } = req.params;
+
+        /* Check whether ID is a valid MongoDB ObjectId */
+        if (!mongoose.Types.ObjectId.isValid(jobId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid job ID',
+            });
+        };
 
         const job = await Job.findById(jobId);
 
@@ -310,6 +376,13 @@ const unsaveJob = async (req, res) => {
             }
         );
 
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found',
+            });
+        }
+
         return res.status(200).json({
             success: true,
             message: 'Job removed from saved jobs',
@@ -317,10 +390,7 @@ const unsaveJob = async (req, res) => {
         });
 
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 

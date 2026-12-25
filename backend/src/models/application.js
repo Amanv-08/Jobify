@@ -23,6 +23,12 @@ const applicationSchema = new mongoose.Schema(
     }
 );
 
+/* One user can apply only once for a particular job */
+applicationSchema.index(
+    { job: 1, applicant: 1 },
+    { unique: true }
+);
+
 const Application = mongoose.model('Application', applicationSchema);
 
 export default Application;

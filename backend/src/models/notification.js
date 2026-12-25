@@ -29,6 +29,12 @@ const notificationSchema = new mongoose.Schema({
 
 }, { timestamps: true });
 
+/* Improve notification queries for a user's latest notifications */
+notificationSchema.index({
+    recipient: 1,
+    createdAt: -1,
+});
+
 const Notification = mongoose.model('Notification', notificationSchema);
 
 export default Notification;

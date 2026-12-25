@@ -2,9 +2,16 @@ import userModel from '../models/user.js';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 
-async function registerUser(req, res) {
+async function registerUser(req, res, next) {
     try {
         const { name, email, password, role = 'seeker', skills } = req.body;
+        
+        /* Only seeker and recruiter can register themselves */
+        if (role && !['seeker', 'recruiter'].includes(role)) {
+            return res.status(400).json({
+                message: 'Invalid user role',
+            });
+        }
 
         const isUserAlreadyExists = await userModel.findOne({
             email: email.toLowerCase().trim(),
@@ -29,9 +36,16 @@ async function registerUser(req, res) {
         const token = jwt.sign({
             id: user._id,
             role: user.role,
-        }, process.env.JWT_SECRET);
+        }, process.env.JWT_SECRET, {
+            expiresIn: '7d',
+        });
 
-        res.cookie('token', token);
+        res.cookie('token', token, {
+            httpOnly: true, /* Prevent JavaScript from accessing the cookie */
+            secure: process.env.NODE_ENV === 'production', /*  Send the cookie only over HTTPS in production */
+            sameSite: 'lax', /* Control when the cookie can be sent with cross-site requests */
+            maxAge: 7 * 24 * 60 * 60 * 1000, /* cookie expiration time to 7 days */
+        });
 
         res.status(201).json({
             message: "user registered successfully",
@@ -41,14 +55,11 @@ async function registerUser(req, res) {
             role: user.role,
         });
     } catch (err) {
-        res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-async function login(req, res) {
+async function login(req, res, next) {
     try {
         const { email, password } = req.body;
 
@@ -57,9 +68,9 @@ async function login(req, res) {
         }).select('+password') /* because select:false is already declared in userModel so thats why select('+password') used here so that it override and explicitly fetch the password */
 
         if (!user) {
-            return res.status(404).json({
+            return res.status(401).json({
                 success: false,
-                message: 'user not found',
+                message: 'Invalid email or password',
             });
         };
 
@@ -105,14 +116,11 @@ async function login(req, res) {
         });
 
     } catch (err) {
-        res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-async function logout(req, res) {
+async function logout(req, res, next) {
     try {
         res.clearCookie("token", {
             httpOnly: true,
@@ -126,14 +134,11 @@ async function logout(req, res) {
         });
 
     } catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+        next(err);
     }
 };
 
-async function getCurrentUser(req, res) {
+async function getCurrentUser(req, res, next) {
     try {
         const user = await userModel.findById(req.user.id).select('-password');
         if (!user) {
@@ -145,18 +150,15 @@ async function getCurrentUser(req, res) {
 
         return res.status(200).json({
             success: true,
-            user:{
+            user: {
                 id: user._id,
                 name: user.name,
                 email: user.email,
                 role: user.role,
             }
         });
-    } catch(err){
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
+    } catch (err) {
+        next(err);
     }
 };
 

@@ -17,6 +17,7 @@ const jobSchema = new mongoose.Schema(
         description: {
             type: String,
             required: true,
+            trim: true,
         },
 
         location: {
@@ -69,6 +70,20 @@ const jobSchema = new mongoose.Schema(
         timestamps: true,
     }
 );
+
+/* Salary validation */
+jobSchema.pre('validate', function () {
+    if (
+        this.salary?.min != null &&
+        this.salary?.max != null &&
+        this.salary.min > this.salary.max
+    ) {
+        this.invalidate(
+            'salary.max',
+            'Maximum salary cannot be less than minimum salary'
+        );
+    }
+});
 
 const Job = mongoose.model('Job', jobSchema);
 

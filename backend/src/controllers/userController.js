@@ -82,6 +82,18 @@ const uploadResume = async (req, res) => {
                 success: false,
                 message: 'Please upload a resume',
             });
+        };
+
+        /* Check actual PDF file signature */
+        const fileSignature = req.file.buffer
+            .subarray(0, 5)
+            .toString();
+
+        if (fileSignature !== '%PDF-') {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid PDF file',
+            });
         }
 
         /* Find the authenticated user before uploading the file */
@@ -97,7 +109,7 @@ const uploadResume = async (req, res) => {
         /* Upload the resume buffer to ImageKit */
         const result = await imagekit.upload({
             file: req.file.buffer,
-            fileName: req.file.originalname,
+            fileName: `resume-${req.user.id}.pdf`,
             folder: '/jobify/resumes',
         });
 
@@ -108,7 +120,7 @@ const uploadResume = async (req, res) => {
                 resume: result.url,
             },
             {
-                returnDocument: 'after',
+                new: true,
                 runValidators: true,
             }
         );
