@@ -2,6 +2,10 @@ import { useContext, useState, useEffect } from 'react';
 import AuthContext from '../context/AuthContext.jsx';
 import API from '../services/api';
 
+import ProfileInfo from '../components/profile/ProfileInfo';
+import ProfileForm from '../components/profile/ProfileForm';
+import ResumeUpload from '../components/profile/ResumeUpload';
+
 function Profile() {
 
     const { user, setUser } = useContext(AuthContext);
@@ -90,186 +94,53 @@ function Profile() {
     };
 
     return (
-        <div className='min-h-screen bg-slate-950 px-4 py-12 text-white'>
+        <div className='min-h-screen bg-slate-950 px-4 py-10'>
 
-            <div className='mx-auto max-w-5xl'>
+            <div className='max-w-5xl mx-auto'>
 
-                {/* Page heading */}
-                <div className='mb-8'>
-                    <h1 className='text-3xl font-bold'>My Profile</h1>
-                    <p className='mt-2 text-slate-400'>
-                        Manage your personal information and skills.
-                    </p>
-                </div>
+                <h1 className='text-3xl font-bold text-white mb-8'>
+                    My Profile
+                </h1>
 
                 {message && (
-                    <p className='rounded-lg bg-green-500/10 p-3 mb-4 text-green-400'>
+                    <p className='bg-green-500/20 text-green-400 p-3 rounded-lg mb-5'>
                         {message}
                     </p>
                 )}
 
                 {error && (
-                    <p className='rounded-lg bg-red-500/10 p-3 text-red-400'>
+                    <p className='bg-red-500/20 text-red-400 p-3 rounded-lg mb-5'>
                         {error}
                     </p>
                 )}
 
-                {/* Main profile card */}
-                <div className='grid overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 md:grid-cols-[0.8fr_1.2fr]'>
+                <div className='grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] gap-6'>
 
-                    {/* Left section */}
-                    <div className='border-b border-slate-800 p-8 md:border-b-0 md:border-r'>
+                    {/* Left side: Profile information */}
+                    <ProfileInfo user={user} />
 
-                        <div className='mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-blue-600 text-3xl font-bold'>
-                            {user.name?.charAt(0).toUpperCase()}
-                        </div>
+                    {/* Right side: Edit profile and resume */}
+                    <div className='space-y-6'>
 
-                        <h2 className='text-2xl font-semibold'>
-                            {user.name}
-                        </h2>
-
-                        <p className='mt-2 text-sm text-slate-400'>
-                            {user.email}
-                        </p>
-
-                        <span className='mt-5 inline-block rounded-full bg-blue-500/10 px-4 py-2 text-sm font-medium capitalize text-blue-400'>
-                            {user.role}
-                        </span>
-
-                        <div className='mt-8 border-t border-slate-800 pt-6'>
-                            <p className='text-sm text-slate-400'>Account type</p>
-                            <p className='mt-1 font-medium capitalize'>{user.role}</p>
-                        </div>
-
-                        {/* Phone */}
-                        <div className='mt-6'>
-                            <p className='text-sm text-slate-400'>Phone</p>
-                            <p className='mt-1 font-medium'>
-                                {user.phone || 'Not added'}
-                            </p>
-                        </div>
-
-                        {/* Location */}
-                        <div className='mt-5'>
-                            <p className='text-sm text-slate-400'>Location</p>
-                            <p className='mt-1 font-medium'>
-                                {user.location || 'Not added'}
-                            </p>
-                        </div>
-
-                        {/* Skills */}
-                        <div className='mt-5'>
-                            <p className='text-sm text-slate-400'>Skills</p>
-
-                            <div className='mt-2 flex flex-wrap gap-2'>
-                                {user.skills?.length > 0 ? (
-                                    user.skills.map((skill, index) => (
-                                        <span
-                                            key={index}
-                                            className='rounded-full bg-blue-500/10 px-3 py-1 text-sm text-blue-400'
-                                        >
-                                            {skill}
-                                        </span>
-                                    ))
-                                ) : (
-                                    <p className='text-sm text-slate-500'>No skills added</p>
-                                )}
-                            </div>
-                        </div>
-
-                    </div>
-
-                    {/* Right section */}
-                    <div className='p-8'>
-
-                        <h2 className='mb-6 text-xl font-semibold'>
-                            Edit Personal Details
-                        </h2>
-
-                        <form
+                        <ProfileForm
+                            name={name}
+                            setName={setName}
+                            phone={phone}
+                            setPhone={setPhone}
+                            location={location}
+                            setLocation={setLocation}
+                            skills={skills}
+                            setSkills={setSkills}
                             onSubmit={handleUpdate}
-                            className='space-y-5'>
+                            loading={loading}
+                        />
 
-                            <div>
-                                <label className='mb-2 block text-sm text-slate-300'>
-                                    Full Name
-                                </label>
-                                <input
-                                    type='text'
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    className='w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500'
-                                />
-                            </div>
+                        <ResumeUpload
+                            resume={resume}
+                            setResume={setResume}
+                            onUpload={handleResumeUpload}
+                        />
 
-                            <div>
-                                <label className='mb-2 block text-sm text-slate-300'>
-                                    Phone Number
-                                </label>
-                                <input
-                                    type='text'
-                                    value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
-                                    className='w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500'
-                                />
-                            </div>
-
-                            <div>
-                                <label className='mb-2 block text-sm text-slate-300'>
-                                    Location
-                                </label>
-                                <input
-                                    type='text'
-                                    value={location}
-                                    onChange={(e) => setLocation(e.target.value)}
-                                    className='w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500'
-                                />
-                            </div>
-
-                            <div>
-                                <label className='mb-2 block text-sm text-slate-300'>
-                                    Skills
-                                </label>
-                                <input
-                                    type='text'
-                                    value={skills}
-                                    onChange={(e) => setSkills(e.target.value)}
-                                    placeholder='React, Node.js, MongoDB'
-                                    className='w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500'
-                                />
-                                <p className='mt-2 text-xs text-slate-500'>
-                                    Separate skills with commas.
-                                </p>
-                            </div>
-
-                            <div>
-                                <label className='mb-2 block text-sm text-slate-300'>
-                                    Upload Resume (PDF)
-                                </label>
-
-                                <input type='file'
-                                    accept='.pdf'
-                                    onChange={(evt) => setResume(evt.target.files[0])}
-                                    className='w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white'
-                                />
-                            </div>
-
-                            <button
-                                type='button'
-                                onClick={handleResumeUpload}
-                                className='mt-3 w-full rounded-lg bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700'
-                            >
-                                Upload Resume
-                            </button>
-
-                            <button
-                                type='submit'
-                                disabled={loading}
-                                className='w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold transition hover:bg-blue-700'
-                            >
-                                Update Profile
-                            </button>
-                        </form>
                     </div>
 
                 </div>
