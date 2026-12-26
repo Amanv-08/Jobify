@@ -17,6 +17,11 @@ function EditJob() {
 
     useEffect(() => {
 
+        setLoading(true);
+        setJob(null);
+        setMessage('');
+        setMessageType('');
+
         const fetchJob = async () => {
             try {
                 const response = await API.get(`/jobs/${id}`);
@@ -30,7 +35,8 @@ function EditJob() {
                 });
 
             } catch (err) {
-                console.log('fetch job error', err);
+                setMessage(err.response?.data?.message || 'Failed to fetch job details.');
+                setMessageType('error');
             } finally {
                 setLoading(false);
             }
@@ -80,12 +86,29 @@ function EditJob() {
 
 
     if (loading) {
-        return <p>Loading...</p>;
-    }
+        return (
+            <div className='min-h-screen bg-slate-950 flex justify-center items-center'>
+                <div className='flex items-center gap-3 text-blue-400'>
+                    <div className='w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin'></div>
+                    <span className='font-medium'>Loading job details...</span>
+                </div>
+            </div>
+        );
+    };
 
     if (!job) {
-        return <p>Job not found</p>;
-    }
+        return (
+            <div className='min-h-screen bg-slate-950 flex flex-col justify-center items-center px-4'>
+                <h2 className='text-2xl font-bold text-white mb-3'>
+                    {message || 'Job Not Found'}
+                </h2>
+
+                <p className='text-slate-400'>
+                    This job may have been removed or is no longer available.
+                </p>
+            </div>
+        );
+    };
 
     return (
         <div className='min-h-screen bg-slate-950 px-4 py-8 text-white sm:px-6'>
@@ -120,6 +143,7 @@ function EditJob() {
                     setFormData={setJob}
                     onSubmit={handleSubmit}
                     submitText='Update Job'
+                    loadingText='Updating...'
                     updating={updating}
                 />
 

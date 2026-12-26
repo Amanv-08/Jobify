@@ -23,16 +23,17 @@ function ApplicationCard({ application }) {
                     </h2>
 
                     <p className='text-slate-400 mt-1'>
-                        {application.job?.company}
+                        {application.job?.company || 'Company not available'}
                     </p>
 
                     <p className='text-slate-400 text-sm mt-1'>
-                        {application.job?.location}
+                        {application.job?.location || 'Location not available'}
                     </p>
 
                     <p className='text-slate-500 text-sm mt-2'>
-                        Applied On: {
-                            new Date(application.createdAt).toLocaleDateString('en-IN')
+                        {application.createdAt
+                            ? new Date(application.createdAt).toLocaleDateString('en-IN')
+                            : 'Date not available'
                         }
                     </p>
                 </div>
@@ -40,10 +41,9 @@ function ApplicationCard({ application }) {
                 {/* Application status badge */}
                 <div>
                     <span
-                        className={`inline-block px-4 py-2 rounded-full text-sm font-medium capitalize ${
-                            statusStyles[application.status] ||
+                        className={`inline-block px-4 py-2 rounded-full text-sm font-medium capitalize ${statusStyles[application.status] ||
                             'bg-slate-700 text-white'
-                        }`}
+                            }`}
                     >
                         {application.status?.replace('-', ' ')}
                     </span>

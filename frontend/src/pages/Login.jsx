@@ -12,6 +12,9 @@ function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+
     const navigate = useNavigate();
 
     const { setUser } = useContext(AuthContext);
@@ -21,6 +24,9 @@ function Login() {
         evt.preventDefault();
 
         try {
+            setLoading(true);
+            setError('');
+
             const response = await API.post('/auth/login', {
                 email,
                 password,
@@ -31,7 +37,9 @@ function Login() {
             navigate('/');
 
         } catch (err) {
-            console.log(err.response?.data?.message || 'Login failed');
+            setError(err.response?.data?.message || 'Login failed');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -47,6 +55,13 @@ function Login() {
                     subtitle="Login to continue your job search"
                 />
 
+                {/* Error Message */}
+                {error && (
+                    <div className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                        {error}
+                    </div>
+                )}
+
                 {/* Reusable Login Form */}
                 <LoginForm
                     email={email}
@@ -54,6 +69,7 @@ function Login() {
                     password={password}
                     setPassword={setPassword}
                     onSubmit={handleLogin}
+                    loading={loading}
                 />
 
             </div>

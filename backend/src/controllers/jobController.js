@@ -83,7 +83,12 @@ const getAllJobs = async (req, res, next) => {
         };
 
         if (location) {
-            filter.location = location;
+            const escapedLocation = location.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+            filter.location = {
+                $regex: escapedLocation,
+                $options: 'i',
+            };
         };
 
         if (employmentType) {

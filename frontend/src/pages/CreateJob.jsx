@@ -4,6 +4,9 @@ import JobForm from '../components/job/JobForm';
 
 function CreateJob() {
 
+    const [loading, setLoading] = useState(false);
+    const [messageType, setMessageType] = useState('');
+
     const [formData, setFormData] = useState({
         title: '',
         company: '',
@@ -25,6 +28,9 @@ function CreateJob() {
         e.preventDefault();
 
         try {
+            setLoading(true);
+            setMessage('');
+            setMessageType('');
 
             // Prepare job data before sending to backend
             const jobData = {
@@ -41,6 +47,7 @@ function CreateJob() {
 
             // Create new job
             await API.post('/jobs', jobData);
+            setMessageType('success');
 
             setMessage('Job posted successfully!');
 
@@ -63,6 +70,9 @@ function CreateJob() {
             setMessage(
                 error.response?.data?.message || 'Failed to post job.'
             );
+            setMessageType('error');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -91,9 +101,14 @@ function CreateJob() {
 
                 {/* Success or error message */}
                 {message && (
-                    <p className='mb-4 rounded-lg border border-green-700 bg-green-500/10 p-3 text-green-400'>
+                    <div
+                        className={`mb-4 rounded-lg border p-3 ${messageType === 'success'
+                                ? 'border-green-700 bg-green-500/10 text-green-400'
+                                : 'border-red-700 bg-red-500/10 text-red-400'
+                            }`}
+                    >
                         {message}
-                    </p>
+                    </div>
                 )}
 
                 {/* Reusable Job Form */}
@@ -102,6 +117,8 @@ function CreateJob() {
                     setFormData={setFormData}
                     onSubmit={handleSubmit}
                     submitText='Post Job'
+                    loadingText='Posting...'
+                    updating={loading}
                 />
 
             </div>

@@ -8,7 +8,7 @@ function ProfileInfo({ user }) {
             <div className='text-center mb-6'>
 
                 <div className='w-20 h-20 mx-auto rounded-full bg-blue-600 flex items-center justify-center text-3xl font-bold text-white mb-4'>
-                    {user.name?.charAt(0).toUpperCase()}
+                    {user?.name?.charAt(0)?.toUpperCase() || '?'}
                 </div>
 
                 <h2 className='text-xl font-bold text-white'>
@@ -51,7 +51,7 @@ function ProfileInfo({ user }) {
                         {user.skills?.length > 0 ? (
                             user.skills.map((skill, index) => (
                                 <span
-                                    key={index}
+                                    key={`${skill}-${index}`}
                                     className='px-3 py-1 rounded-full bg-slate-700 text-slate-200 text-sm'
                                 >
                                     {skill}

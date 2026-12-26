@@ -1,6 +1,7 @@
+
 import { Link } from 'react-router-dom';
 
-function RegisterForm({ name, setName, email, setEmail, password, setPassword, role, setRole, onSubmit }) {
+function RegisterForm({ name, setName, email, setEmail, password, setPassword, role, setRole, onSubmit, loading = false }) {
 
     return (
         <>
@@ -20,6 +21,8 @@ function RegisterForm({ name, setName, email, setEmail, password, setPassword, r
                         value={name}
                         onChange={(evt) => setName(evt.target.value)}
                         required
+                        disabled={loading}
+                        maxLength={100}
                         className='w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500'
                     />
                 </div>
@@ -36,6 +39,7 @@ function RegisterForm({ name, setName, email, setEmail, password, setPassword, r
                         value={email}
                         onChange={(evt) => setEmail(evt.target.value)}
                         required
+                        disabled={loading}
                         className='w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500'
                     />
                 </div>
@@ -52,6 +56,7 @@ function RegisterForm({ name, setName, email, setEmail, password, setPassword, r
                         value={password}
                         onChange={(evt) => setPassword(evt.target.value)}
                         required
+                        disabled={loading}
                         className='w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500'
                     />
                 </div>
@@ -65,6 +70,7 @@ function RegisterForm({ name, setName, email, setEmail, password, setPassword, r
                     <select
                         value={role}
                         onChange={(evt) => setRole(evt.target.value)}
+                        disabled={loading}
                         className='w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500'
                     >
                         <option value='seeker'>Job Seeker</option>
@@ -75,9 +81,10 @@ function RegisterForm({ name, setName, email, setEmail, password, setPassword, r
                 {/* Submit Button */}
                 <button
                     type='submit'
-                    className='w-full rounded-lg bg-blue-600 py-3 font-semibold transition hover:bg-blue-700'
+                    disabled={loading}
+                    className='w-full rounded-lg bg-blue-600 py-3 font-semibold transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60'
                 >
-                    Create Account
+                    {loading ? 'Creating Account...' : 'Create Account'}
                 </button>
 
             </form>

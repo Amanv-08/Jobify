@@ -1,5 +1,6 @@
 
 import Navbar from '../components/Navbar.jsx';
+import { Link } from 'react-router-dom';
 
 function Home() {
     return (
@@ -20,9 +21,11 @@ function Home() {
                     and take the next step in your career.
                 </p>
 
-                <button className='mt-8 rounded-lg bg-blue-600 px-8 py-3 font-semibold hover:bg-blue-700'>
+                <Link
+                    to='/jobs'
+                    className='mt-8 rounded-lg bg-blue-600 px-8 py-3 font-semibold hover:bg-blue-700'>
                     Explore Jobs
-                </button>
+                </Link>
             </main>
         </div>
     );

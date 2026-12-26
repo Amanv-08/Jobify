@@ -19,7 +19,9 @@ function ProfileForm({ name, setName, phone, setPhone, location, setLocation, sk
                         type='text'
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className='w-full p-3 rounded-lg bg-slate-700 text-white border border-slate-600'
+                        required
+                        maxLength={100}
+                        className='w-full p-3 rounded-lg bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500'
                         placeholder='Enter your name'
                     />
                 </div>
@@ -31,10 +33,11 @@ function ProfileForm({ name, setName, phone, setPhone, location, setLocation, sk
                     </label>
 
                     <input
-                        type='text'
+                        type='tel'
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className='w-full p-3 rounded-lg bg-slate-700 text-white border border-slate-600'
+                        maxLength={15}
+                        className='w-full p-3 rounded-lg bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500'
                         placeholder='Enter your phone number'
                     />
                 </div>
@@ -49,7 +52,7 @@ function ProfileForm({ name, setName, phone, setPhone, location, setLocation, sk
                         type='text'
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
-                        className='w-full p-3 rounded-lg bg-slate-700 text-white border border-slate-600'
+                        className='w-full p-3 rounded-lg bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500'
                         placeholder='Enter your location'
                     />
                 </div>
@@ -64,7 +67,7 @@ function ProfileForm({ name, setName, phone, setPhone, location, setLocation, sk
                         type='text'
                         value={skills}
                         onChange={(e) => setSkills(e.target.value)}
-                        className='w-full p-3 rounded-lg bg-slate-700 text-white border border-slate-600'
+                        className='w-full p-3 rounded-lg bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500'
                         placeholder='React, Node.js, MongoDB'
                     />
 

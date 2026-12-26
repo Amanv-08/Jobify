@@ -15,14 +15,22 @@ function Register() {
     const [password, setPassword] = useState('');
     const [role, setRole] = useState('seeker');
 
+    // Loading and error states
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
     const { setUser } = useContext(AuthContext);
 
     const navigate = useNavigate();
 
+    // Handle registration API request
     const handleRegister = async (evt) => {
         evt.preventDefault();
 
         try {
+            setLoading(true);
+            setError('');
+
             const response = await API.post('/auth/register', {
                 name,
                 email,
@@ -30,16 +38,16 @@ function Register() {
                 role,
             });
 
-            console.log(response.data);
-
             setUser(response.data.user);
 
             navigate('/');
 
         } catch (err) {
-            console.log(
+            setError(
                 err.response?.data?.message || 'User registration failed'
             );
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -54,6 +62,13 @@ function Register() {
                     description='Join Jobify and find your next opportunity'
                 />
 
+                {/* Error Message */}
+                {error && (
+                    <div className='mb-4 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400'>
+                        {error}
+                    </div>
+                )}
+
                 <RegisterForm
                     name={name}
                     setName={setName}
@@ -64,6 +79,7 @@ function Register() {
                     role={role}
                     setRole={setRole}
                     onSubmit={handleRegister}
+                    loading={loading}
                 />
 
             </div>

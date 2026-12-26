@@ -1,6 +1,7 @@
+
 import { Link } from 'react-router-dom';
 
-function LoginForm({ email, setEmail, password, setPassword, onSubmit }) {
+function LoginForm({ email, setEmail, password, setPassword, onSubmit, loading = false }) {
 
     return (
         <form
@@ -20,6 +21,7 @@ function LoginForm({ email, setEmail, password, setPassword, onSubmit }) {
                     value={email}
                     onChange={(evt) => setEmail(evt.target.value)}
                     required
+                    disabled={loading}
                     className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
                 />
             </div>
@@ -36,6 +38,7 @@ function LoginForm({ email, setEmail, password, setPassword, onSubmit }) {
                     value={password}
                     onChange={(evt) => setPassword(evt.target.value)}
                     required
+                    disabled={loading}
                     className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
                 />
             </div>
@@ -43,9 +46,10 @@ function LoginForm({ email, setEmail, password, setPassword, onSubmit }) {
             {/* Login Button */}
             <button
                 type="submit"
-                className="w-full rounded-lg bg-blue-600 py-3 font-semibold transition hover:bg-blue-700"
+                disabled={loading}
+                className="w-full rounded-lg bg-blue-600 py-3 font-semibold transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-                Login
+                {loading ? 'Logging in...' : 'Login'}
             </button>
 
             {/* Register Link */}

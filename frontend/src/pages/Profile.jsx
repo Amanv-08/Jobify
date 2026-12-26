@@ -1,3 +1,4 @@
+
 import { useContext, useState, useEffect } from 'react';
 import AuthContext from '../context/AuthContext.jsx';
 import API from '../services/api';
@@ -9,17 +10,18 @@ import ResumeUpload from '../components/profile/ResumeUpload';
 function Profile() {
 
     const { user, setUser } = useContext(AuthContext);
-    const [name, setName] = useState(user.name || '');
-    const [phone, setPhone] = useState(user.phone || '');
-    const [location, setLocation] = useState(user.location || '');
-    const [skills, setSkills] = useState(user.skills?.join(', ') || '');
+
+    const [name, setName] = useState(user?.name || '');
+    const [phone, setPhone] = useState(user?.phone || '');
+    const [location, setLocation] = useState(user?.location || '');
+    const [skills, setSkills] = useState(user?.skills?.join(', ') || '');
     const [resume, setResume] = useState(null);
 
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
 
-    console.log('Current User:', user);
+    const [loading, setLoading] = useState(false);
+    const [uploading, setUploading] = useState(false);
 
     useEffect(() => {
 
@@ -27,15 +29,19 @@ function Profile() {
             try {
                 const response = await API.get('/users/profile');
 
-                setUser(response.data.user);
+                const profileUser = response.data.user;
 
-                setName(response.data.user.name || '');
-                setPhone(response.data.user.phone || '');
-                setLocation(response.data.user.location || '');
-                setSkills(response.data.user.skills?.join(', ') || '');
+                setUser(profileUser);
+
+                setName(profileUser.name || '');
+                setPhone(profileUser.phone || '');
+                setLocation(profileUser.location || '');
+                setSkills(profileUser.skills?.join(', ') || '');
 
             } catch (err) {
-                console.log(err.response?.data?.message || 'Profile fetch failed');
+                setError(
+                    err.response?.data?.message || 'Profile fetch failed'
+                );
             }
         };
 
@@ -48,33 +54,47 @@ function Profile() {
         evt.preventDefault();
 
         setLoading(true);
+        setMessage('');
+        setError('');
 
         try {
+
             const updateData = {
                 name,
                 phone,
                 location,
-                skills: skills.split(',').map(skill => skill.trim()).filter(Boolean),
+                skills: skills
+                    .split(',')
+                    .map(skill => skill.trim())
+                    .filter(Boolean),
             };
-
-            setMessage('');
-            setError('');
 
             const response = await API.put('/users/profile', updateData);
 
             setUser(response.data.user);
             setMessage('Profile updated successfully!');
-            console.log(response.data);
+
         } catch (err) {
-            setError(err.response?.data?.message || 'Profile update failed');
+
+            setError(
+                err.response?.data?.message || 'Profile update failed'
+            );
+
+        } finally {
+            setLoading(false);
         }
     };
 
     const handleResumeUpload = async () => {
 
         if (!resume) {
-            return console.log('Please select a resume first');
+            setError('Please select a resume first.');
+            return;
         }
+
+        setUploading(true);
+        setMessage('');
+        setError('');
 
         try {
 
@@ -84,12 +104,20 @@ function Profile() {
 
             const response = await API.put('/users/resume', formData);
 
-            console.log(response.data);
+            // Update user if backend returns updated user
+            if (response.data.user) {
+                setUser(response.data.user);
+            }
+
+            setMessage('Resume uploaded successfully!');
+            setResume(null);
 
         } catch (err) {
-            console.log(
+            setError(
                 err.response?.data?.message || 'Resume upload failed'
             );
+        } finally {
+            setUploading(false);
         }
     };
 
@@ -102,12 +130,14 @@ function Profile() {
                     My Profile
                 </h1>
 
+                {/* Success message */}
                 {message && (
                     <p className='bg-green-500/20 text-green-400 p-3 rounded-lg mb-5'>
                         {message}
                     </p>
                 )}
 
+                {/* Error message */}
                 {error && (
                     <p className='bg-red-500/20 text-red-400 p-3 rounded-lg mb-5'>
                         {error}
@@ -139,6 +169,7 @@ function Profile() {
                             resume={resume}
                             setResume={setResume}
                             onUpload={handleResumeUpload}
+                            uploading={uploading}
                         />
 
                     </div>
@@ -148,7 +179,6 @@ function Profile() {
             </div>
 
         </div>
-
     );
 
 };

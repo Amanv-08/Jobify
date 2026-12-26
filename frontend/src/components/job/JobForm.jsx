@@ -1,5 +1,4 @@
-
-function JobForm({ formData, setFormData, onSubmit, submitText, updating = false }) {
+function JobForm({ formData, setFormData, onSubmit, submitText, loadingText = 'Please wait...', updating = false }) {
 
     // Update a specific field in the form data
     const handleChange = (field, value) => {
@@ -105,10 +104,13 @@ function JobForm({ formData, setFormData, onSubmit, submitText, updating = false
 
                 {/* Salary range */}
                 <div className='grid grid-cols-2 gap-3'>
+
                     <div className='min-w-0'>
                         <label className={labelStyle}>Minimum Salary</label>
                         <input
                             type='number'
+                            min='0'
+                            step='any'
                             placeholder='300000'
                             value={formData.salary?.min ?? ''}
                             onChange={(e) => handleSalaryChange('min', e.target.value)}
@@ -120,12 +122,15 @@ function JobForm({ formData, setFormData, onSubmit, submitText, updating = false
                         <label className={labelStyle}>Maximum Salary</label>
                         <input
                             type='number'
+                            min='0'
+                            step='any'
                             placeholder='600000'
                             value={formData.salary?.max ?? ''}
                             onChange={(e) => handleSalaryChange('max', e.target.value)}
                             className={inputStyle}
                         />
                     </div>
+
                 </div>
 
                 {/* Description */}
@@ -137,7 +142,7 @@ function JobForm({ formData, setFormData, onSubmit, submitText, updating = false
                         onChange={(e) => handleChange('description', e.target.value)}
                         required
                         rows='3'
-                        className={inputStyle}
+                        className={`${inputStyle} resize-y`}
                     />
                 </div>
 
@@ -147,10 +152,13 @@ function JobForm({ formData, setFormData, onSubmit, submitText, updating = false
                     <input
                         type='text'
                         placeholder='e.g. React, Node.js, MongoDB'
-                        value={Array.isArray(formData.skills) ? formData.skills.join(', ') : formData.skills || ''}
+                        value={
+                            Array.isArray(formData.skills) ? formData.skills.join(', ') : formData.skills || ''
+                        }
                         onChange={(e) => handleChange('skills', e.target.value)}
                         className={inputStyle}
                     />
+
                     <p className='text-xs text-slate-400 mt-2'>
                         Separate multiple skills using commas.
                     </p>
@@ -164,12 +172,12 @@ function JobForm({ formData, setFormData, onSubmit, submitText, updating = false
                 disabled={updating}
                 className='w-full mt-6 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold p-3 rounded-lg transition'
             >
-                {updating ? 'Updating...' : submitText}
+                {updating ? loadingText : submitText}
             </button>
 
         </form>
     );
 
-}
+};
 
 export default JobForm;

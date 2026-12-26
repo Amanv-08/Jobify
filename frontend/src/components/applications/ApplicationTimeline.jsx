@@ -36,7 +36,7 @@ function ApplicationTimeline({ status }) {
                                 {index + 1}
                             </div>
 
-                            <p className='text-xs text-slate-300 mt-2 capitalize'>
+                            <p className='text-xs sm:text-sm text-slate-300 mt-2 capitalize text-center'>
                                 {step}
                             </p>
 

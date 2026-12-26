@@ -14,6 +14,7 @@ function MyApplications() {
 
         const fetchApplications = async () => {
             try {
+                setError('');
                 const response = await API.get('/applications/my-applications');
 
                 setApplications(response.data.applications);
@@ -31,9 +32,19 @@ function MyApplications() {
 
     if (loading) {
         return (
-            <p className='text-center text-white mt-10'>
-                Loading applications...
-            </p>
+            <div className='min-h-screen bg-slate-950 flex justify-center items-center'>
+
+                <div className='flex items-center gap-3 text-blue-400'>
+
+                    <div className='w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin'></div>
+
+                    <span className='font-medium'>
+                        Loading Applications...
+                    </span>
+
+                </div>
+
+            </div>
         );
     }
 

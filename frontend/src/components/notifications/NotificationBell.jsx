@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef, useContext } from 'react';
 import API from '../../services/api';
 import AuthContext from '../../context/AuthContext';
@@ -10,25 +11,36 @@ function NotificationBell() {
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showNotifications, setShowNotifications] = useState(false);
+    const [error, setError] = useState('');
 
     const notificationRef = useRef(null);
 
     // Fetch notifications and refresh every 30 seconds
     useEffect(() => {
-        if (authLoading || user?.role !== 'seeker') return;
+        if (authLoading) return;
+
+        if (user?.role !== 'seeker') {
+            setNotifications([]);
+            setLoading(false);
+            return;
+        }
 
         let isActive = true;
 
         const fetchNotifications = async () => {
             try {
                 const response = await API.get('/applications/notifications');
+
                 if (isActive) {
                     setNotifications(response.data.notifications || []);
+                    setError('');
                 }
             } catch (err) {
-                console.log(
-                    err.response?.data?.message || 'Failed to fetch notifications'
-                );
+                if (isActive) {
+                    setError(
+                        err.response?.data?.message || 'Failed to fetch notifications'
+                    );
+                }
             } finally {
                 if (isActive) {
                     setLoading(false);
@@ -36,6 +48,7 @@ function NotificationBell() {
             }
         };
 
+        setLoading(true);
         fetchNotifications();
 
         const interval = setInterval(fetchNotifications, 30000);
@@ -44,7 +57,8 @@ function NotificationBell() {
             isActive = false;
             clearInterval(interval);
         };
-    }, [user, authLoading]);
+
+    }, [user?.role, authLoading]);
 
     // Toggle notification dropdown
     const handleNotificationClick = () => {
@@ -58,11 +72,16 @@ function NotificationBell() {
 
             setNotifications(prev =>
                 prev.map(notification =>
-                    notification._id === notificationId ? { ...notification, isRead: true } : notification
+                    notification._id === notificationId
+                        ? { ...notification, isRead: true }
+                        : notification
                 )
             );
+
+            setError('');
+
         } catch (err) {
-            console.log(
+            setError(
                 err.response?.data?.message || 'Failed to mark as read'
             );
         }
@@ -76,8 +95,7 @@ function NotificationBell() {
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleOutsideClick = (event) => {
-            if (
-                notificationRef.current && !notificationRef.current.contains(event.target)
+            if ( notificationRef.current && !notificationRef.current.contains(event.target)
             ) {
                 setShowNotifications(false);
             }
@@ -94,7 +112,7 @@ function NotificationBell() {
     // Show bell only for seekers
     if (authLoading || user?.role !== 'seeker') {
         return null;
-    };
+    }
 
     return (
         <div className='relative' ref={notificationRef}>
@@ -109,19 +127,28 @@ function NotificationBell() {
                 🔔
                 {unreadCount > 0 && (
                     <span className='absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1.5'>
-                        {unreadCount}
+                        {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                 )}
             </button>
 
             {/* Notification dropdown component */}
             {showNotifications && (
-                <NotificationDropdown
-                    notifications={notifications}
-                    loading={loading}
-                    onMarkAsRead={handleMarkAsRead}
-                />
+                <>
+                    {error && (
+                        <p className='absolute right-0 top-10 z-50 w-64 rounded-lg bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-400'>
+                            {error}
+                        </p>
+                    )}
+
+                    <NotificationDropdown
+                        notifications={notifications}
+                        loading={loading}
+                        onMarkAsRead={handleMarkAsRead}
+                    />
+                </>
             )}
+
         </div>
     );
 };
