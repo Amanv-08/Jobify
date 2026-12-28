@@ -170,6 +170,7 @@ function Profile() {
                             setResume={setResume}
                             onUpload={handleResumeUpload}
                             uploading={uploading}
+                            resumeUrl={user?.resume}
                         />
 
                     </div>

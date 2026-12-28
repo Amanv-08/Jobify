@@ -115,18 +115,33 @@ function Navbar() {
                             </NavLink>
 
                             {user.role === 'seeker' && (
-                                <NavLink
-                                    to='/my-applications'
-                                    onClick={() => setMenuOpen(false)}
-                                    className={({ isActive }) =>
-                                        `transition-colors ${isActive
-                                            ? 'text-blue-500 font-semibold'
-                                            : 'text-slate-300 hover:text-white'
-                                        }`
-                                    }
-                                >
-                                    My Applications
-                                </NavLink>
+                                <>
+                                    <NavLink
+                                        to='/my-applications'
+                                        onClick={() => setMenuOpen(false)}
+                                        className={({ isActive }) =>
+                                            `transition-colors ${isActive
+                                                ? 'text-blue-500 font-semibold'
+                                                : 'text-slate-300 hover:text-white'
+                                            }`
+                                        }
+                                    >
+                                        My Applications
+                                    </NavLink>
+
+                                    <NavLink
+                                        to='/saved-jobs'
+                                        onClick={() => setMenuOpen(false)}
+                                        className={({ isActive }) =>
+                                            `transition-colors ${isActive
+                                                ? 'text-blue-500 font-semibold'
+                                                : 'text-slate-300 hover:text-white'
+                                            }`
+                                        }
+                                    >
+                                        Saved Jobs
+                                    </NavLink>
+                                </>
                             )}
 
                             {user.role === 'recruiter' && (

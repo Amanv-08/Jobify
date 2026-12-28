@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 async function registerUser(req, res, next) {
     try {
         const { name, email, password, role = 'seeker', skills } = req.body;
-        
+
         /* Only seeker and recruiter can register themselves */
         if (role && !['seeker', 'recruiter'].includes(role)) {
             return res.status(400).json({
@@ -47,12 +47,15 @@ async function registerUser(req, res, next) {
             maxAge: 7 * 24 * 60 * 60 * 1000, /* cookie expiration time to 7 days */
         });
 
-        res.status(201).json({
-            message: "user registered successfully",
-            id: user._id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
+        return res.status(201).json({
+            success: true,
+            message: 'User registered successfully',
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+            },
         });
     } catch (err) {
         next(err);

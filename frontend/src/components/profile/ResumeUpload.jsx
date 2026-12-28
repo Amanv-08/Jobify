@@ -1,5 +1,5 @@
 
-function ResumeUpload({ resume, setResume, onUpload, uploading = false }) {
+function ResumeUpload({ resume, setResume, onUpload, uploading = false, resumeUrl }) {
 
     // Validate selected resume
     const handleFileChange = (e) => {
@@ -64,6 +64,18 @@ function ResumeUpload({ resume, setResume, onUpload, uploading = false }) {
                 <p className='text-slate-400 text-sm mt-3 break-all'>
                     Selected: {resume.name}
                 </p>
+            )}
+
+            {/* View uploaded resume */}
+            {resumeUrl && (
+                <a
+                    href={resumeUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='mt-4 block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition'
+                >
+                    View Resume
+                </a>
             )}
 
             <p className='text-slate-500 text-xs mt-2'>

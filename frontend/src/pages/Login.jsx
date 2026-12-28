@@ -1,6 +1,6 @@
 
 import { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import API from '../services/api.js';
 import AuthContext from '../context/AuthContext.jsx';
 
@@ -17,7 +17,7 @@ function Login() {
 
     const navigate = useNavigate();
 
-    const { setUser } = useContext(AuthContext);
+    const { user, loading: authLoading, setUser } = useContext(AuthContext);
 
     // Handle login API request
     const handleLogin = async (evt) => {
@@ -34,7 +34,7 @@ function Login() {
 
             setUser(response.data.user);
 
-            navigate('/');
+            navigate('/', { replace: true });
 
         } catch (err) {
             setError(err.response?.data?.message || 'Login failed');
@@ -43,6 +43,10 @@ function Login() {
         }
     };
 
+    // Redirect already logged-in users to Home
+    if (!authLoading && user) {
+        return <Navigate to='/' replace />;
+    }
     return (
         <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
 

@@ -40,7 +40,7 @@ function Register() {
 
             setUser(response.data.user);
 
-            navigate('/');
+            navigate('/', { replace: true });
 
         } catch (err) {
             setError(
