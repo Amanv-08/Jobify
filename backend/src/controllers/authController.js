@@ -103,7 +103,7 @@ async function login(req, res, next) {
         res.cookie('token', token, {
             httpOnly: true, /* Prevent JavaScript from accessing the cookie */
             secure: process.env.NODE_ENV === 'production', /*  Send the cookie only over HTTPS in production */
-            sameSite: 'lax', /* Control when the cookie can be sent with cross-site requests */
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', /* Control when the cookie can be sent with cross-site requests */
             maxAge: 7 * 24 * 60 * 60 * 1000, /* cookie expiration time to 7 days */
         });
 
@@ -128,7 +128,7 @@ async function logout(req, res, next) {
         res.clearCookie("token", {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         });
 
         return res.status(200).json({
